@@ -1,0 +1,365 @@
+<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>World generation and model evaluation · ot-bench documentation</title><style>:root{color-scheme:light;--bg:#f7f8fa;--paper:#fff;--text:#182230;--muted:#536174;--line:#d6dce5;--accent:#3159ad;--code:#eef1f6}html[data-theme=dark]{color-scheme:dark;--bg:#151923;--paper:#1e2431;--text:#e7edf7;--muted:#b5c1d2;--line:#414d62;--accent:#aac8ff;--code:#293345}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:var(--accent);text-underline-offset:3px}header{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--line);padding:14px 24px;display:flex;align-items:center;gap:20px;z-index:3}.brand{text-decoration:none;font-size:19px;font-weight:750;flex:1}.brand span{font-size:14px;color:var(--muted);font-weight:400}button,header>a:not(.brand){font:inherit;padding:5px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--text);cursor:pointer;text-decoration:none}.layout{display:grid;grid-template-columns:230px minmax(0,850px) 180px;gap:32px;max-width:1420px;margin:auto;padding:30px 24px}aside{position:sticky;top:95px;align-self:start;max-height:calc(100vh - 110px);overflow:auto}nav a{display:block;padding:5px 10px;text-decoration:none;border-radius:5px;font-size:14px}nav a[aria-current=page]{font-weight:700;background:var(--code)}main{min-width:0;background:var(--paper);padding:24px 38px;border:1px solid var(--line);border-radius:10px}h1{font-size:34px;line-height:1.2;margin:0 0 22px}h2{font-size:23px;line-height:1.3;margin:36px 0 14px}h3{font-size:18px;margin-top:26px}h1,h2,h3{scroll-margin-top:100px}p,ul,ol{margin:0 0 18px}li{margin:7px 0}code{background:var(--code);border-radius:4px;padding:2px 5px;font-size:.89em;overflow-wrap:anywhere}pre{background:var(--code);padding:16px;border-radius:7px;overflow:auto;font-size:13px;line-height:1.6}pre code{padding:0;background:none;overflow-wrap:normal}.table-scroll{overflow:auto;margin:20px 0}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid var(--line);text-align:left;vertical-align:top;padding:10px;overflow-wrap:anywhere}th{background:var(--code)}blockquote{border-left:3px solid var(--accent);padding:4px 18px;margin:20px 0;color:var(--muted)}.figure{display:block;width:100%;height:auto;margin:24px auto;background:#fff;border-radius:8px}.contents{font-size:13px}footer{border-top:1px solid var(--line);margin-top:40px;padding-top:16px;font-size:12px;color:var(--muted)}footer pre{white-space:pre-wrap;overflow-wrap:anywhere}.skip{position:absolute;left:-9999px}.skip:focus{left:20px;top:10px;z-index:9;background:var(--paper)}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}#navigation>summary{font-weight:700;cursor:pointer;margin-bottom:10px}@media(min-width:801px){#navigation>summary{list-style:none;pointer-events:none}}@media(max-width:1120px){.layout{grid-template-columns:210px minmax(0,1fr)}.contents{display:none}}@media(max-width:800px){header{padding:12px;gap:8px;flex-wrap:wrap}.brand{font-size:17px;min-width:140px}.brand span{display:none}header>a:not(.brand),button{font-size:13px;padding:5px 8px}.layout{display:block;padding:14px}aside{position:static;max-height:none;margin-bottom:14px}main{padding:22px 18px}h1{font-size:29px}.contents{display:none}nav{display:grid;grid-template-columns:1fr 1fr}.figure{margin:20px 0}}
+
+/* Local documentation interactions. No external fonts, libraries or model endpoints. */
+.docs-demo{border:1px solid var(--line);border-radius:10px;padding:16px;margin:22px 0;background:var(--paper)}
+.docs-demo h3{margin:0 0 12px;font-size:18px}.demo-toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:end;margin-bottom:12px}.docs-demo label{display:flex;flex-direction:column;font-size:13px;font-weight:600;gap:3px}.docs-demo select,.docs-demo input{font:inherit;max-width:100%;padding:7px;border-radius:5px;border:1px solid var(--line);background:var(--paper);color:var(--text)}.docs-demo select{max-width:260px}.docs-demo button{font-size:13px;padding:5px 10px}.demo-note{font-size:13px;color:var(--muted);line-height:1.5}.demo-question{font-size:16px;font-weight:650;border-left:3px solid var(--accent);padding:8px 12px;background:var(--code)}.demo-map{height:340px;border:1px solid var(--line);border-radius:7px;position:relative;overflow:hidden;resize:vertical;min-height:220px;max-height:75vh;background:var(--bg);touch-action:pan-y}.demo-map svg{display:block;width:100%;height:100%;cursor:grab;touch-action:none}.demo-map:focus-within{outline:2px solid var(--accent)}.demo-map svg:active{cursor:grabbing}.demo-map text{fill:var(--text);font:14px system-ui,sans-serif}.demo-map .edge-label{font-size:11px;fill:var(--muted)}.demo-map .demo-edge{fill:none;stroke:var(--muted);stroke-width:1.8;cursor:pointer}.demo-map marker path{fill:var(--muted);stroke:none}.demo-map .node rect{fill:var(--paper);stroke:var(--accent);stroke-width:1.5}.demo-map .node{cursor:pointer}.demo-map .node[data-kind=Drug] rect{stroke:#9b6818}.demo-map .node[data-kind=Target] rect{stroke:#23816a}.demo-map .selected rect,.demo-map .support rect{stroke-width:3}.demo-facts{margin:12px 0;max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:5px}.demo-facts button{text-align:left;line-height:1.5;overflow-wrap:anywhere}.demo-facts button[aria-pressed=true]{border-color:var(--accent);background:var(--code);font-weight:600}.demo-detail{background:var(--code);padding:12px;border-radius:6px;font-size:14px;overflow-wrap:anywhere}.demo-detail p:last-child{margin:0}.demo-reference{margin:14px 0;font-size:14px}.demo-reference summary,.demo-public summary{cursor:pointer;font-weight:600}.demo-public pre{max-height:320px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.demo-mapping{font-size:12px}.demo-mapping code{font-size:11px;word-break:break-all}.demo-stats{font-size:12px;color:var(--muted);margin:7px 0}.demo-cameras{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.demo-selected{font-size:14px;font-weight:600}.docs-demo .table-scroll{margin:12px 0}.figure{width:auto;max-width:100%;max-height:340px;object-fit:contain;margin:22px auto}.figure.diagram{max-height:300px}.figure.chart{max-height:380px}
+@media(max-width:800px){.docs-demo{padding:12px}.docs-demo select{max-width:100%;width:100%}.docs-demo label{max-width:100%;flex:1 1 130px}.demo-map{height:320px}.figure{max-height:290px}.figure.diagram{max-height:260px}}
+
+.demo-mapping{max-height:310px;overflow:auto}.demo-mapping th{position:sticky;top:0;background:var(--code)}
+
+@media(max-width:600px){.demo-mapping tr{display:grid;grid-template-columns:minmax(0,1fr) 65px}.demo-mapping tr:first-child{display:none}.demo-mapping td:nth-child(3){grid-column:1/-1}.demo-mapping td:nth-child(3)::before{content:"Selected identity: ";display:block;color:var(--muted)}.demo-mapping td:nth-child(2){white-space:nowrap}.demo-mapping code{word-break:break-all}.demo-mapping table{font-size:13px}.demo-mapping td{padding:8px}}
+</style><meta name="description" content="Generate PDF benchmark worlds, tune their workload, and evaluate models on frozen inputs."><link rel="canonical" href="https://pavelabramau.github.io/ot-bench-docs/world-evaluation.html"></head>
+<body data-chapter="world-evaluation"><a class="skip" href="#doc-content">Skip to content</a><header><a class="brand" href="index.html">ot-bench <span>documentation</span></a><button id="theme" type="button" aria-label="Switch color theme">Light / dark</button></header><div class="layout"><aside><details id="navigation" open><summary>Chapters</summary><nav aria-label="Documentation chapters"><a data-chapter="index" href="index.html">Overview</a><a data-chapter="getting-started" href="getting-started.html">Getting started</a><a data-chapter="worlds" href="worlds.html">Worlds</a><a data-chapter="tasks-and-cues" href="tasks-and-cues.html">Tasks and cues</a><a data-chapter="blinding" href="blinding.html">Blinding</a><a data-chapter="difficulty" href="difficulty.html">Difficulty</a><a data-chapter="writer" href="writer.html">Writer</a><a data-chapter="world-evaluation" href="world-evaluation.html" aria-current="page">World generation and model evaluation</a><a data-chapter="runner-and-memory" href="runner-and-memory.html">Runner and memory</a><a data-chapter="ruler" href="ruler.html">Difficulty ruler</a><a data-chapter="scoring" href="scoring.html">Scoring</a><a data-chapter="calibration" href="calibration.html">Calibration</a><a data-chapter="reproduce" href="reproduce.html">Reproduce</a></nav></details></aside><main><article id="doc-content"><h1 id="world-generation-and-model-evaluation">World generation and model evaluation</h1><p>World generation builds the questions, PDF packets, and private reference answers.
+Model inference is the step where a model reads the supplied material and generates
+a response. Model evaluation runs inference, scores the response, and records the
+result. Generate once and evaluate the frozen world repeatedly to compare models on
+identical inputs.</p><p>The PDF-world examples require a version of ot-bench that provides
+<code>otbench world</code>.</p><h2 id="generate-a-world">Generate a world</h2><p>Install the locked dependencies and prepare the pinned graph once.</p><pre><code>uv sync --frozen
+uv run --frozen otbench data prepare
+</code></pre><p>Generate one task and its PDF packet using deterministic templates. Generation checks
+the private reference with the scorer and writes an oracle report.</p><pre><code>uv run --frozen otbench world --version lookup-d2 \
+  --render-mode template --family lookup --difficulty 2 --n-tasks 1
+</code></pre><p>Each task has a PDF folder under <code>corpus/lookup-d2/respondent/</code> and a matching brief
+under <code>corpus/lookup-d2/briefs/</code>. Those two items are the respondent packet.
+The evaluator retains <code>plan.json</code>, <code>gold.json</code>, and <code>spans.jsonl</code>. The manifest
+records file hashes and corpus statistics. Use a new version name whenever you
+change the generation settings.</p><p>Choose <code>--render-mode llm</code> to use the configured writer and reviewer. The default realistic preset
+uses this mode unless you override it. The writer and reviewer make API calls
+during generation. The respondent runs only when evaluation is requested.</p><h2 id="choose-what-to-make-harder">Choose what to make harder</h2><div class="table-scroll"><table><thead><tr><th>Change</th><th>Setting</th><th>Effect</th></tr></thead><tbody><tr><td>More PDFs per task</td><td><code>size.n_docs</code></td><td>Spreads material across more files. At a fixed length target the planner distributes its record budget over more documents. Each extra PDF can also bring extra background records.</td></tr><tr><td>More records per task</td><td><code>size.target_tokens</code></td><td>Increases the planning budget. The planner uses roughly one record per 25 target tokens before other additions. This is a rough whitespace-token target. Use actual model prompt usage to check context fit.</td></tr><tr><td>More background in each PDF</td><td><code>background_records_per_document</code></td><td>Adds disconnected records per document.</td></tr><tr><td>More connecting prose</td><td><code>transition_words_per_record</code></td><td>Guides connective prose length in the LLM renderer.</td></tr><tr><td>More graph complexity</td><td><code>--difficulty</code></td><td>Changes family-specific graph construction such as branching, distractors, or claim counts. For <code>multi_hop</code>, level 1 uses two hops and levels 2 and 3 use three.</td></tr><tr><td>More test cases</td><td><code>--n-tasks</code></td><td>Adds independently seeded tasks, each with its own packet.</td></tr></tbody></table></div><p>For example, copy the realistic preset and increase both the PDF count and approximate
+length target while keeping the task family, difficulty, and seed fixed.</p><pre><code>mkdir -p runs/world-configs
+uv run --frozen python - &lt;&lt;&#x27;PY&#x27;
+import json
+from pathlib import Path
+
+preset = json.loads(Path(&quot;configs/corpus/realistic.json&quot;).read_text())
+preset[&quot;corpus&quot;][&quot;size&quot;].update(n_docs=30, target_tokens=48000)
+Path(&quot;runs/world-configs/world-30.json&quot;).write_text(json.dumps(preset, indent=2) + &quot;\n&quot;)
+PY
+
+uv run --frozen otbench world --config runs/world-configs/world-30.json \
+  --version lookup-d2-30docs --render-mode template \
+  --family lookup --difficulty 2 --n-tasks 1
+</code></pre><p>To vary only the PDF count, keep <code>size.target_tokens</code> fixed and use
+<code>background_records_per_document: 0</code> in both configurations. To vary the planned
+length at a fixed PDF count, change only <code>size.target_tokens</code>. Check the realized
+PDF count, span count, and whitespace-token estimate in <code>manifest.json</code>. These
+settings specify the intended workload. Measured difficulty comes from evaluation. See
+<a href="difficulty.html">Difficulty</a> and <a href="calibration.html">Calibration</a>.</p><p>The graph generator uses these settings where applicable to the task family.</p><div class="table-scroll"><table><thead><tr><th>Level</th><th>Multi-hop path length</th><th>Branch cap</th><th>Graph distractor target</th><th>Unsupported-claim count</th></tr></thead><tbody><tr><td>1</td><td>2</td><td>3</td><td>3</td><td>3</td></tr><tr><td>2</td><td>3</td><td>4</td><td>8</td><td>5</td></tr><tr><td>3</td><td>3</td><td>6</td><td>16</td><td>7</td></tr></tbody></table></div><p>To sweep the structural levels for one family, keep the same preset and task count.
+Each level has its own version and may select different questions.</p><pre><code>for level in 1 2 3; do
+  uv run --frozen otbench world --version &quot;lookup-d${level}&quot; \
+    --render-mode template --family lookup --difficulty &quot;$level&quot; --n-tasks 1
+done
+</code></pre><p>Freezing checks the extracted PDF text against the source text. If it reports a
+mismatch, resolve it before using the affected packet.</p><h2 id="evaluate-a-frozen-world">Evaluate a frozen world</h2><p>For a configured OpenRouter model that accepts PDF attachments, use
+<code>--evaluate-existing</code>. The evaluator verifies the frozen inputs and sends the
+brief and attachments in one model call per task.</p><pre><code>uv run --frozen otbench world --evaluate-existing corpus/lookup-d2-30docs
+</code></pre><p>To let a tool-capable Ollama model list PDFs, search their text, and read pages,
+start Ollama and make the model available locally. The model starts with the brief.</p><pre><code>ollama pull qwen3.5:4b
+OTBENCH_MAX_TOKENS=8192 uv run --frozen otbench world \
+  --evaluate-existing corpus/lookup-d2-30docs --pdf-tools \
+  --ollama-model qwen3.5:4b --tool-rounds 40
+</code></pre><p><code>OTBENCH_MAX_TOKENS</code> caps output per call. <code>--tool-rounds</code> caps calls per task.
+Set the Ollama context length in the server or app to fit the accumulated tool
+responses. The local PDF-tool runner requests reasoning effort <code>none</code>.
+Omit <code>--ollama-model</code> to use the configured OpenRouter model with PDF tools.</p><p>To generate and evaluate in one command, add <code>--evaluate</code> to a generation command.
+You can combine it with <code>--pdf-tools</code> and <code>--ollama-model</code> for local tool-based
+evaluation. Use the same frozen path with <code>--evaluate-existing</code> for later comparisons.</p><p>Reports are written to <code>runs/corpus-dev/&lt;world&gt;/results.json</code> or
+<code>pdf-tools-results.json</code>. PDF-tool reports include token usage, tool calls, elapsed
+time, scores, and failures. Repeating an evaluation mode for the same world writes
+to the same report path. Save each report under a distinct filename before comparing.</p><h2 id="example-options-for-qwen-reasoning-in-ollama">Example options for Qwen reasoning in Ollama</h2><p>For full-text inference, send the task brief and document text in <code>messages</code> to
+Ollama&#x27;s native <code>POST /api/chat</code> endpoint. These are example request settings for
+Qwen 3.5 4B. Scoring is a separate step.</p><pre><code>{
+  &quot;model&quot;: &quot;qwen3.5:4b&quot;,
+  &quot;think&quot;: true,
+  &quot;stream&quot;: false,
+  &quot;options&quot;: {
+    &quot;num_ctx&quot;: 98304,
+    &quot;num_predict&quot;: 32768,
+    &quot;temperature&quot;: 0,
+    &quot;seed&quot;: 42
+  }
+}
+</code></pre><p><code>think</code> enables reasoning. <code>num_ctx</code> is the total context size.
+<code>num_predict</code> caps the combined thinking and final-answer tokens. Choose these
+values using the measured prompt length, the output allowance, and available
+memory. Setting <code>num_predict</code> to <code>-1</code> removes the explicit generation cap.
+Use <code>stream: true</code> to receive output as it is generated.</p><h2 id="command-reference">Command reference</h2><div class="table-scroll"><table><thead><tr><th>Flag</th><th>Default or accepted values</th></tr></thead><tbody><tr><td><code>--version NAME</code></td><td><code>world-v1</code>. A single directory name.</td></tr><tr><td><code>--out DIR</code></td><td><code>corpus/</code>. Parent for generated worlds or for export discovery.</td></tr><tr><td><code>--config PATH</code></td><td><code>configs/corpus/realistic.json</code>. Accepts a JSON object or a top-level <code>corpus</code> wrapper. The repository also ships <code>easy.json</code>, <code>adversarial.json</code>, and <code>memory_timeline.json</code>.</td></tr><tr><td><code>--render-mode MODE</code></td><td><code>template</code> or <code>llm</code>. Overrides the preset renderer.</td></tr><tr><td><code>--family FAMILY</code></td><td><code>lookup</code> (default), <code>multi_hop</code>, <code>unsupported_claim</code>, or <code>mechanistic_path</code>.</td></tr><tr><td><code>--difficulty N</code></td><td><code>1</code>, <code>2</code> (default), or <code>3</code>.</td></tr><tr><td><code>--n-tasks N</code></td><td><code>5</code>. Positive task count.</td></tr><tr><td><code>--evaluate</code></td><td>Evaluate after generating or reopening the matching version.</td></tr><tr><td><code>--evaluate-existing CORPUS</code></td><td>Verify and evaluate a frozen corpus by path.</td></tr><tr><td><code>--pdf-tools</code></td><td>Enable file tools for an evaluation.</td></tr><tr><td><code>--tool-rounds N</code></td><td><code>40</code>. Positive per-task call limit for PDF tools.</td></tr><tr><td><code>--ollama-model TAG</code></td><td>Use a local model. Requires <code>--pdf-tools</code>.</td></tr><tr><td><code>--offline</code></td><td>Replay cached API responses. Cache misses fail. Template generation runs offline by default.</td></tr><tr><td><code>--export-documents [CORPUS ...]</code></td><td>Verify and export the readable document index for each path. With no paths, discover frozen worlds under <code>--out</code> or <code>corpus/</code>. Run separately from evaluation.</td></tr></tbody></table></div><pre><code>uv run --frozen otbench world --export-documents corpus/lookup-d2-30docs
+</code></pre><h2 id="preset-and-provider-settings">Preset and provider settings</h2><p>Copy a full preset as a starting point. The mix weights must each sum to one.
+Rates are between 0 and 1 unless indicated otherwise.</p><div class="table-scroll"><table><thead><tr><th>Preset key</th><th>What it controls</th></tr></thead><tbody><tr><td><code>renderer</code>, <code>generator_model</code></td><td>Renderer choice and optional model metadata. Set the actual LLM writer with <code>OTBENCH_WRITER_MODEL</code>.</td></tr><tr><td><code>seed</code></td><td>Master seed for deriving task seeds and reproducing a plan.</td></tr><tr><td><code>size.n_docs</code>, <code>size.target_tokens</code></td><td>Positive document count and approximate planning length per task.</td></tr><tr><td><code>background_records_per_document</code>, <code>transition_words_per_record</code></td><td>Background count from 0 to 25 and LLM transition word setting from 0 to 100.</td></tr><tr><td><code>genre_mix</code></td><td><code>paper_abstract</code>, <code>lab_note</code>, <code>hypothesis_deck</code>, <code>trial_summary</code>, <code>review</code>, <code>email</code>.</td></tr><tr><td><code>relevance_mix</code></td><td><code>relevant</code>, <code>near_miss</code>, <code>irrelevant</code>.</td></tr><tr><td><code>epistemic_mix</code></td><td><code>clinical</code>, <code>genetic</code>, <code>literature</code>, <code>hypothesis</code>.</td></tr><tr><td><code>redundancy.mean_mentions_per_fact</code>, <code>redundancy.max</code></td><td>Repetition target and cap. Both are at least 1, and the mean cannot exceed the cap.</td></tr><tr><td><code>speculation.rate</code>, <code>speculation.echo_count</code>, <code>speculation.laundering_rate</code></td><td>Hypothesis frequency, ordered positive echo range, and rate of repetitions misrepresented as stronger evidence.</td></tr><tr><td><code>discrepancies.n_per_task</code>, <code>discrepancies.type_weights</code>, <code>discrepancies.plausibility</code></td><td>Choose counts from 0 to 3, nonnegative weights with a positive total, and <code>matched</code> or <code>random</code> plausibility.</td></tr><tr><td><code>surface.alias_rate</code>, <code>surface.hedge_rate</code>, <code>surface.table_rate</code>, <code>surface.typo_rate</code></td><td>Surface variation rates.</td></tr><tr><td><code>placement.depth</code>, <code>placement.multi_doc_required</code></td><td><code>uniform</code>, <code>early</code>, or <code>late</code> ordering for discrepancies, and the probability of spreading required evidence across files when possible.</td></tr><tr><td><code>timeline.n_sessions</code>, <code>timeline.retraction_rate</code>, <code>timeline.confirmation_rate</code></td><td>Session count up to the number of documents. The event rates together cannot exceed 1. The PDF evaluator receives the resulting static packet.</td></tr><tr><td><code>anonymise</code></td><td>Enable pseudonymized corpus identities.</td></tr></tbody></table></div><p>The recognized discrepancy types are <code>action_flip</code>, <code>entity_swap</code>,
+<code>status_inflation</code>, <code>mechanism_gap</code>, <code>scope_overreach</code>, <code>direction_conflict</code>,
+<code>temporal_conflict</code>, <code>cross_tier_conflict</code>, <code>fake_record</code>, <code>unsupported_claim</code>,
+<code>broken_chain</code>, <code>self_contradiction</code>, and <code>identity_conflation</code>.
+The planner applies eligible types to the available evidence.</p><p>For LLM rendering, set <code>OTBENCH_WRITER_*</code> and <code>OTBENCH_REVIEWER_*</code> values in
+<code>.env</code> using <code>.env.example</code>. Each role takes <code>MODEL</code>, <code>API_KEY</code>,
+<code>USD_PER_M_INPUT</code>, <code>USD_PER_M_OUTPUT</code>, and an optional <code>ENDPOINT</code>. The
+corpus-wide limits are <code>OTBENCH_CORPUS_MAX_USD</code> (default 15) and
+<code>OTBENCH_CORPUS_MAX_TOKENS</code> (default 10,000,000).</p><p>For evaluation, configure <code>model_id</code>, <code>temperature</code>, <code>max_tokens</code>,
+<code>max_cost_usd</code>, and <code>prices</code> in <code>configs/demo.yaml</code>. The corresponding
+<code>OTBENCH_*</code> environment settings override the file. The OpenRouter arm needs
+<code>OPENROUTER_API_KEY</code> and a price entry for the selected model. The Ollama PDF-tool
+arm gets its model tag from <code>--ollama-model</code> and uses the configured temperature
+and output cap.</p></article><footer><details><summary>Licenses and notices</summary><pre>ot-bench documentation
+
+Markdown parsing reuses Parseltongue source, Copyright 2026 Valerii Kremnev,
+licensed under Apache License 2.0. Upstream source revision: 9057423381aa8831fc297ec2487ef04764dca4ed.
+
+The bundled Markdown parser is based on Mistune 3.2.0 by Hsiaoming Yang,
+under the BSD 3-Clause license; see the upstream acknowledgement.
+The documentation reader and editor are local ot-bench presentation code.
+
+
+D3-ISC.txt
+Copyright 2010-2023 Mike Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot; AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+
+
+MARKDOWN-PARSER-ACKNOWLEDGEMENT.md
+This markdown parser is based on ideas and code from
+[mistune](https://github.com/lepture/mistune) by Hsiaoming Yang,
+licensed under the BSD 3-Clause License.
+
+Original project: https://mistune.lepture.com/
+Version referenced: 3.2.0
+
+Adapted for parseltongue&#x27;s pgmd notebook pipeline — stripped to the
+minimal subset needed (block parser, inline parser, table plugin),
+with internal imports adjusted. No external dependencies.
+
+
+PARSELTONGUE-APACHE-2.0.txt
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      &quot;License&quot; shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      &quot;Licensor&quot; shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      &quot;Legal Entity&quot; shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      &quot;control&quot; means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      &quot;You&quot; (or &quot;Your&quot;) shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      &quot;Source&quot; form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      &quot;Object&quot; form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      &quot;Work&quot; shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      &quot;Derivative Works&quot; shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      &quot;Contribution&quot; shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, &quot;submitted&quot;
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as &quot;Not a Contribution.&quot;
+
+      &quot;Contributor&quot; shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a &quot;NOTICE&quot; text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an &quot;AS IS&quot; BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   Copyright 2026 Valerii Kremnev
+   sci2sci UG
+
+   Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+TAILWIND-MIT.txt
+MIT License
+
+Copyright (c) Tailwind Labs, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre></details></footer></main><aside class="contents"><strong>On this page</strong><nav id="page-contents"><a href="#generate-a-world">Generate a world</a><a href="#choose-what-to-make-harder">Choose what to make harder</a><a href="#evaluate-a-frozen-world">Evaluate a frozen world</a><a href="#example-options-for-qwen-reasoning-in-ollama">Example options for Qwen reasoning in Ollama</a><a href="#command-reference">Command reference</a><a href="#preset-and-provider-settings">Preset and provider settings</a></nav></aside></div><script>
+const themeButton = document.getElementById('theme');
+try { document.documentElement.dataset.theme = localStorage.getItem('docs-theme') || 'light'; } catch (_) {}
+themeButton.addEventListener('click', () => {
+  const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem('docs-theme', theme); } catch (_) {}
+});
+if (innerWidth <= 800) document.getElementById('navigation').open = false;
+</script></body></html>
